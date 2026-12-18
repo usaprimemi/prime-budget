@@ -45,6 +45,23 @@
   };
   f.addEventListener('load', () => { if (f.src) setTimeout(() => sp.classList.add('done'), 400); });
   document.getElementById('retry').addEventListener('click', start);
+  // Remember the access code on this phone so the app signs in by itself next time.
+  // The app runs on a Google domain inside this page, where phones often forget saved data,
+  // so this page keeps the code and hands it back when the app asks.
+  const KEY = 'pb_code';
+  const fromApp = o => /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);
+  addEventListener('message', e => {
+    if (!fromApp(e.origin)) return;
+    const d = e.data || {};
+    try {
+      if (d.primeBudget === 'code' && typeof d.code === 'string') localStorage.setItem(KEY, d.code);
+      else if (d.primeBudget === 'clear') localStorage.removeItem(KEY);
+      else if (d.primeBudget === 'ready') {
+        const c = localStorage.getItem(KEY);
+        if (c && e.source) e.source.postMessage({ primeBudget: 'login', code: c }, e.origin);
+      }
+    } catch (_) {}
+  });
   addEventListener('online', () => { if (off.style.display === 'flex') start(); });
   start();
   // Reload the live app when coming back to it after a while, so the numbers are fresh.

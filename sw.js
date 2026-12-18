@@ -1,5 +1,5 @@
 // Caches only the app shell (page, icons). Budget numbers are never cached; they load live.
-const CACHE = 'prime-budget-v1';
+const CACHE = 'prime-budget-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
